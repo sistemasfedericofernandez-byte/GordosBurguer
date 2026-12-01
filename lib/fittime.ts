@@ -1,4 +1,5 @@
 import { Pool } from "pg";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 /**
  * Consulta de SOLO LECTURA al sistema de gestión de Fit Time (su propia base Postgres) para saber si un
@@ -19,7 +20,17 @@ import { Pool } from "pg";
 
 let pool: Pool | null = null;
 
+const enWorkers = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+
+// En Cloudflare Workers se conecta por Hyperdrive (binding HYPERDRIVE_FITTIME) con un Pool por consulta;
+// en Node (dev) se usa FITTIME_DATABASE_URL directo.
 function getPool(): Pool | null {
+  if (enWorkers) {
+    const env = getCloudflareContext().env as { HYPERDRIVE_FITTIME?: { connectionString: string } };
+    const cs = env.HYPERDRIVE_FITTIME?.connectionString;
+    if (!cs) return null;
+    return new Pool({ connectionString: cs, max: 1, connectionTimeoutMillis: 6000 });
+  }
   const raw = process.env.FITTIME_DATABASE_URL;
   if (!raw) return null;
   if (!pool) {
@@ -65,5 +76,7 @@ export async function findGymMemberByDni(rawDni: string): Promise<GymLookup> {
   } catch (err) {
     console.error("No se pudo consultar el sistema de Fit Time:", err);
     return { status: "unavailable" };
+  } finally {
+    if (enWorkers) await db.end().catch(() => undefined);
   }
 }

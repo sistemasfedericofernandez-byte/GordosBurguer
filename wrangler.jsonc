@@ -12,10 +12,18 @@
 	"images": { "binding": "IMAGES" },
 	"vars": { "NEXT_PUBLIC_SITE_URL": "https://gordos-burguer.fsistemas.workers.dev" },
 	"placement": { "region": "aws:us-east-2" },
-	"hyperdrive": [{
-		"binding": "HYPERDRIVE",
-		"id": "ff463187e6d04ff6a3f549dcacad9045",
-		"localConnectionString": "postgresql://postgres:postgres@localhost:5432/postgres"
-	}],
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "ff463187e6d04ff6a3f549dcacad9045",
+			"localConnectionString": "postgresql://postgres:postgres@localhost:5432/postgres"
+		},
+		{
+			// Fit Time, usuario de solo lectura (cupón de alumnos).
+			"binding": "HYPERDRIVE_FITTIME",
+			"id": "d7d144b275a043d29587d6fafa328e4d",
+			"localConnectionString": "postgresql://postgres:postgres@localhost:5432/postgres"
+		}
+	],
 	"observability": { "enabled": true }
 }
