@@ -1,0 +1,21 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"main": ".open-next/worker.js",
+	"name": "gordos-burguer",
+	"compatibility_date": "2026-11-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+	"services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "gordos-burguer" }],
+	"r2_buckets": [
+		{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "gordos-burguer-opennext-cache" }
+	],
+	"images": { "binding": "IMAGES" },
+	"vars": { "NEXT_PUBLIC_SITE_URL": "https://gordos-burguer.fsistemas.workers.dev" },
+	"placement": { "region": "aws:us-east-2" },
+	"hyperdrive": [{
+		"binding": "HYPERDRIVE",
+		"id": "ff463187e6d04ff6a3f549dcacad9045",
+		"localConnectionString": "postgresql://postgres:postgres@localhost:5432/postgres"
+	}],
+	"observability": { "enabled": true }
+}

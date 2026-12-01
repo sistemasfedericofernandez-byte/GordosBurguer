@@ -6,14 +6,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "lint": "eslint",
     "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "^1.20.19",
     "@prisma/adapter-pg": "^7.9.1",
     "@prisma/client": "^7.9.1",
-    "googleapis": "^173.0.0",
-    "next": "16.2.12",
+    "next": "^16.4.6",
     "openai": "^7.1.0",
     "pg": "^8.22.0",
     "prisma": "^7.9.1",
@@ -27,8 +29,9 @@
     "@types/react-dom": "^19",
     "dotenv": "^17.4.2",
     "eslint": "^9",
-    "eslint-config-next": "16.2.12",
-    "typescript": "^5"
+    "eslint-config-next": "^16.4.6",
+    "typescript": "^5",
+    "wrangler": "^4.170.0"
   },
   "allowScripts": {
     "@prisma/engines@7.9.1": true,

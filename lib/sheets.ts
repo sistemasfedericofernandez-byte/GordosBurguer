@@ -1,4 +1,4 @@
-import { google, sheets_v4 } from "googleapis";
+import { crearSheetsLite, type SheetsLite } from "@/lib/googleSheetsLite";
 import { paymentLabel, deliveryLabel } from "@/lib/domain";
 
 const TABS = {
@@ -12,7 +12,7 @@ const TABS = {
 
 type TabKey = keyof typeof TABS;
 
-let sheetsClientPromise: Promise<sheets_v4.Sheets> | null = null;
+let sheetsClientPromise: Promise<SheetsLite> | null = null;
 const ensuredTabs = new Set<string>();
 
 function getSpreadsheetId(): string | null {
@@ -30,22 +30,17 @@ function normalizePrivateKey(raw: string): string {
   return key.trim() + "\n";
 }
 
-function getSheetsClient(): Promise<sheets_v4.Sheets> {
+function getSheetsClient(): Promise<SheetsLite> {
   if (!sheetsClientPromise) {
     const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
     const key = process.env.GOOGLE_PRIVATE_KEY;
     if (!email || !key) throw new Error("Faltan credenciales de Google Sheets");
-    const auth = new google.auth.JWT({
-      email,
-      key: normalizePrivateKey(key),
-      scopes: ["https://www.googleapis.com/auth/spreadsheets"],
-    });
-    sheetsClientPromise = Promise.resolve(google.sheets({ version: "v4", auth }));
+    sheetsClientPromise = Promise.resolve(crearSheetsLite(email, normalizePrivateKey(key)));
   }
   return sheetsClientPromise;
 }
 
-async function ensureTab(sheets: sheets_v4.Sheets, spreadsheetId: string, tab: TabKey): Promise<void> {
+async function ensureTab(sheets: SheetsLite, spreadsheetId: string, tab: TabKey): Promise<void> {
   if (ensuredTabs.has(tab)) return;
   const { name, header } = TABS[tab];
   const meta = await sheets.spreadsheets.get({ spreadsheetId });
@@ -65,7 +60,7 @@ async function ensureTab(sheets: sheets_v4.Sheets, spreadsheetId: string, tab: T
   ensuredTabs.add(tab);
 }
 
-async function findRowById(sheets: sheets_v4.Sheets, spreadsheetId: string, tabName: string, id: string): Promise<number | null> {
+async function findRowById(sheets: SheetsLite, spreadsheetId: string, tabName: string, id: string): Promise<number | null> {
   const res = await sheets.spreadsheets.values.get({ spreadsheetId, range: `${tabName}!A:A` });
   const rows = res.data.values || [];
   for (let i = 1; i < rows.length; i++) {
